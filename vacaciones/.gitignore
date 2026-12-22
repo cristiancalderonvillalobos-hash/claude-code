@@ -1,6 +1,0 @@
-# Datos reales del equipo: nunca deben subirse al repositorio (es público)
-*.db
-*.db-journal
-
-.venv/
-__pycache__/

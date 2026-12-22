@@ -1,84 +1,61 @@
 # Vacaciones del equipo
 
-Página web para registrar las vacaciones del equipo y verlas en un calendario mensual.
-Está hecha en Python con [Flask](https://flask.palletsprojects.com/) y guarda los datos en SQLite, que ya viene incluido en Python.
+Página web para registrar las vacaciones del equipo y ver quién está fuera y cuándo.
+Funciona con Google Apps Script y guarda los datos en una planilla de Google Sheets. No hay que instalar nada ni pagar alojamiento.
 
-![Calendario con personas ficticias](capturas/calendario.png)
-
-## Ejecutarla en Windows
-
-Necesitas Python 3.9 o superior. Si no lo tienes, descárgalo desde [python.org](https://www.python.org/downloads/windows/).
-
-1. Descarga el repositorio desde GitHub (botón **Code** > **Download ZIP**) y descomprímelo.
-2. Abre la carpeta `vacaciones` en el Explorador de archivos, escribe `powershell` en la barra de dirección y presiona Enter.
-3. Crea un entorno virtual e instala Flask (solo la primera vez):
-
-   ```powershell
-   py -m venv .venv
-   .venv\Scripts\python -m pip install -r requirements.txt
-   ```
-
-4. Opcional: agrega personas ficticias para probar.
-
-   ```powershell
-   .venv\Scripts\python cargar_ejemplo.py
-   ```
-
-5. Inicia la página y abre <http://127.0.0.1:5000> en el navegador:
-
-   ```powershell
-   .venv\Scripts\python app.py
-   ```
-
-Para detenerla, presiona `Ctrl + C` en PowerShell. Para volver a usarla, repite solo el paso 5.
-
-## Dónde quedan los datos
-
-Todo se guarda en el archivo `vacaciones.db`, dentro de esta carpeta, y se conserva al reiniciar.
-
-- Para respaldar, detén la página y copia ese archivo.
-- Para empezar de cero (por ejemplo, después de probar con los datos ficticios), detén la página y bórralo.
-- **No lo subas a GitHub:** este repositorio es público. El archivo `.gitignore` ya lo excluye.
-
-## Qué valida
-
-- El nombre y las dos fechas son obligatorios.
-- El término no puede ser anterior al inicio, y el período no puede superar 365 días.
-- Una misma persona no puede tener dos períodos que se crucen. Se compara el nombre escrito, así que "Ana Soto" y "Ana Soto P." cuentan como personas distintas.
-
-La lista muestra **días corridos**: no descuenta fines de semana ni feriados.
-
-## Cómo está organizado
+![Página con iniciales ficticias](capturas/pagina.png)
 
 | Archivo | Para qué sirve |
 | --- | --- |
-| `app.py` | Base de datos, validación, calendario y páginas |
-| `templates/index.html` | Contenido de la página |
-| `static/estilos.css` | Colores y diseño |
-| `cargar_ejemplo.py` | Agrega personas ficticias |
-| `test_app.py` | Pruebas automáticas: `.venv\Scripts\python -m unittest` |
+| `Codigo.gs` | Lee y escribe en la planilla, y valida los datos |
+| `index.html` | La página que ve el equipo |
 
-## Qué falta decidir para publicarla al equipo
+## Instalarla
 
-Por ahora solo se puede abrir desde el computador donde se ejecuta. **No la publiques en internet así:** no pide contraseña, y cualquiera que entre podría ver, agregar o eliminar registros.
+**1. Crear la planilla y pegar el código**
 
-**1. Alojamiento: ¿dónde va a funcionar?**
+1. Crea una planilla nueva en <https://sheets.new> y ponle un nombre, por ejemplo "Vacaciones del equipo".
+2. En el menú, abre **Extensiones > Apps Script**.
+3. En el archivo que aparece (`Código.gs`), borra todo y pega el contenido de `Codigo.gs`.
+4. Junto a "Archivos", presiona **+ > HTML** y escribe el nombre `index` (sin `.html`, y en minúsculas). Borra lo que trae y pega el contenido de `index.html`.
+5. Guarda con `Ctrl + S`.
 
-| Opción | A favor | En contra |
-| --- | --- | --- |
-| Servidor interno del trabajo | Los datos no salen de la institución | Necesita el apoyo del área de informática |
-| [PythonAnywhere](https://help.pythonanywhere.com/pages/FreeAccountsFeatures/) | Pensado para Python; tiene plan gratis | En el plan gratis la página vence cada mes; los datos quedan en un servicio externo |
-| [Render](https://render.com/docs/free) | Se conecta con GitHub | El plan gratis borra los archivos locales al reiniciar, incluida la base SQLite; habría que pagar un disco o cambiar de base de datos |
+**2. Preparar la planilla**
 
-(Planes revisados en diciembre de 2026.)
+1. Arriba, elige la función `configurar` y presiona **Ejecutar**.
+2. Google pedirá permiso. Como el código es tuyo y Google no lo ha revisado, puede avisar que la app no está verificada: entra en **Configuración avanzada** y continúa a tu proyecto.
+3. Vuelve a la planilla: ahora tiene las hojas `Registros`, `Feriados` y `Config`.
 
-**2. Acceso: ¿quién puede entrar y qué puede hacer?**
+**3. Publicar la página**
 
-- Una contraseña común para el equipo es lo más simple, pero no permite saber quién hizo cada cambio.
-- Una cuenta por persona permite que cada quien modifique solo lo suyo, pero requiere más trabajo.
+1. En Apps Script, presiona **Implementar > Nueva implementación**.
+2. En el engranaje, elige **Aplicación web**.
+3. En "Ejecutar como", elige **Yo**. En "Quién tiene acceso", elige **Solo yo** para probarla primero.
+4. Presiona **Implementar** y abre el enlace que termina en `/exec`.
 
-**3. Reglas del equipo**
+Registra una vacación de prueba, revisa que aparezca en la hoja `Registros` y recarga la página. Después elimínala.
 
-- ¿Las vacaciones necesitan aprobación de la jefatura?
-- ¿Se deben contar días hábiles, descontando feriados?
-- ¿La institución permite guardar los nombres y ausencias en un servicio externo?
+## Compartirla con el equipo
+
+Hay dos formas. Se cambian en **Implementar > Gestionar implementaciones > Editar** (el lápiz).
+
+| | Ejecutar como | Quién tiene acceso | Qué pasa |
+| --- | --- | --- | --- |
+| **Simple** | Yo | Cualquier usuario con cuenta de Google | El equipo solo necesita el enlace, y no ve la planilla. Cualquiera que consiga el enlace puede ver, agregar, editar y eliminar registros. |
+| **Restringida** | Usuario que accede a la aplicación web | Cualquier usuario con cuenta de Google | Solo sirve para las personas con quienes compartas la planilla como editoras. Cada una debe aceptar los permisos la primera vez. |
+
+Si tu cuenta es de una institución con Google Workspace, también puede aparecer la opción de dar acceso solo a personas de esa institución.
+
+En ambos casos, cualquiera del equipo puede editar o eliminar los registros de los demás. Si se borra algo por error, recupéralo en la planilla con **Archivo > Historial de versiones**.
+
+## Cambiar datos en la planilla
+
+- **Feriados:** agrega o corrige filas en la hoja `Feriados`. Ya vienen los nacionales de Chile de 2026, 2027 y hasta marzo de 2028, sin los regionales.
+- **Rango de fechas:** cámbialo en la hoja `Config`. Si agregas otro año, suma también sus feriados y agrégalo al selector de año en `index.html`.
+- **Registros:** es mejor agregarlos desde la página. Si corriges una fila a mano, no cambies la columna `ID`.
+
+Escribe las fechas como `AAAA-MM-DD`, por ejemplo `2027-01-05`. La página no muestra las filas con fechas mal escritas o sin `ID`.
+
+## Cambiar el código
+
+Después de editar y guardar, los cambios no llegan solos al enlace del equipo. Ve a **Implementar > Gestionar implementaciones > Editar**, elige **Nueva versión** y presiona **Implementar**. El enlace sigue siendo el mismo.
