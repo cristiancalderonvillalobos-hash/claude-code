@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="es-CL">
+<head>
+<meta charset="utf-8">
+<title>Vacaciones del equipo</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#071e22);--ink:light-dark(#06262b,#e9f7f8);--soft:light-dark(#4a6468,#a3c0c4);--line:light-dark(#d3dfe0,#1f434a);--sea:light-dark(#19bfcb,#06444d);--card:light-dark(#fff,#0d2c32);--sun:#ffd23f;--bar:light-dark(#007783,#35c3cf);--onbar:light-dark(#fff,#04191d);--red:light-dark(#d6322b,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip}
+.in{max-width:1160px;margin:auto}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+h1,h2{line-height:1.08;margin:0;font-weight:800;text-wrap:balance}h1{font-size:clamp(32px,5vw,50px)}h2{font-size:clamp(23px,3vw,30px)}
+p{margin:0;max-width:66ch}.soft{color:var(--soft)}
+input,select,button{font:inherit;color:inherit;min-height:46px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);padding:0 12px}
+button{cursor:pointer;font-weight:500}button:disabled,input:disabled{opacity:.5;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--sea);position:relative;overflow:hidden;padding-bottom:clamp(64px,9vw,110px)}
+.top .in{position:relative}
+.top p{margin:10px 0 24px}
+.sol{position:absolute;right:6%;top:-70px;width:clamp(150px,22vw,260px);aspect-ratio:1;border-radius:50%;background:var(--sun)}
+.ola{position:absolute;left:0;bottom:-1px;width:100%;height:clamp(34px,5vw,64px);display:block}
+.pase{display:grid;grid-template-columns:minmax(0,1fr) minmax(210px,290px);border-radius:18px;overflow:hidden;box-shadow:0 10px 0 rgb(0 50 58/.22)}
+.datos{background:var(--card);padding:clamp(18px,3vw,30px);display:grid;gap:16px;grid-template-columns:minmax(0,.8fr) minmax(0,1fr) minmax(0,1fr)}
+.datos label{display:grid;gap:6px;font-weight:500;font-size:15px}
+.datos input{width:100%;font-size:18px;min-height:52px}
+#ini{text-transform:uppercase;font-weight:700}#ini::placeholder{font-weight:400;text-transform:none}
+.pie{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.pie .ok{background:var(--bar);color:var(--onbar);border-color:transparent;font-weight:700;padding:0 24px;min-height:52px}
+#msg{flex:1 1 200px;font-size:15px}#msg.mal{color:var(--red);font-weight:500}
+.talon{background:var(--sun);color:#06262b;padding:clamp(16px,3vw,26px);border-left:3px dashed #06262b;display:flex;flex-direction:column;justify-content:center}
+.talon b{font-size:clamp(60px,9vw,92px);line-height:.95;font-weight:800;font-variant-numeric:tabular-nums}
+.talon span{font-weight:700;font-size:18px}.talon small{font-size:14px;margin-top:8px;min-height:3em}
+@media(max-width:720px){.pase{grid-template-columns:minmax(0,1fr)}.datos{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.datos label:first-child{grid-column:1/-1}
+.talon{border-left:0;border-top:3px dashed #06262b;display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:14px;align-items:center}.talon b{grid-row:1/3}.talon span{align-self:end}.talon small{min-height:0;margin:0;align-self:start}}
+@media(max-width:400px){.datos input[type=date]{font-size:16px;padding:0 6px}}
+</style>
+<header class="band top">
+  <div class="sol" aria-hidden="true"></div>
+  <div class="in">
+    <h1>Vacaciones del equipo</h1>
+    <p>Anota tus iniciales y tus fechas. Los días hábiles se calculan solos.</p>
+    <form class="pase" id="form" novalidate>
+      <div class="datos">
+        <label for="ini">Iniciales<input id="ini" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Ej.: MPR"></label>
+        <label for="desde">Desde<input id="desde" type="date" min="2026-01-01" max="2028-03-31"></label>
+        <label for="hasta">Hasta<input id="hasta" type="date" min="2026-01-01" max="2028-03-31"></label>
+        <div class="pie">
+          <button class="ok" id="ok">Registrar</button>
+          <button type="button" id="cancelar" hidden>Cancelar edición</button>
+          <span id="msg" role="status" class="soft">Solo se guardan iniciales y fechas.</span>
+        </div>
+      </div>
+      <div class="talon" aria-live="polite"><b id="num">0</b><span id="uni">días hábiles</span><small id="det">Elige las dos fechas para ver el cálculo.</small></div>
+    </form>
+  </div>
+  <svg class="ola" viewBox="0 0 1200 60" preserveAspectRatio="none" aria-hidden="true"><path fill="var(--bg)" d="M0 34C100 4 200 4 300 34S500 64 600 34 800 4 900 34s200 30 300 0V60H0Z"/></svg>
+</header>
+
+<style>
+#res{padding-top:8px}
+.kpi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:20px;border-block:2px solid var(--ink)}
+.kpi div{padding:16px 16px 16px 0}.kpi div+div{padding-left:16px;border-left:1px solid var(--line)}
+.kpi b{display:block;font-size:clamp(28px,4vw,42px);line-height:1.1;font-weight:800;overflow-wrap:anywhere}
+.kpi span{font-size:15px;font-weight:500}.kpi small{display:block;font-size:14px;color:var(--soft)}
+@media(max-width:720px){.kpi{grid-template-columns:repeat(2,minmax(0,1fr))}.kpi div:nth-child(3){padding-left:0;border-left:0}.kpi div:nth-child(n+3){border-top:1px solid var(--line)}}
+</style>
+<main>
+<section class="band" id="res"><div class="in">
+  <div class="row"><h2>Resumen</h2>
+    <label class="soft" for="anio">Año <select id="anio"><option value="">Todos</option><option>2026</option><option>2027</option><option>2028</option></select></label></div>
+  <p id="estado" class="soft" role="status">Cargando registros…</p>
+  <div class="kpi">
+    <div><span>Días hábiles solicitados</span><b id="k1">–</b><small id="k1s"></small></div>
+    <div><span>Personas con vacaciones</span><b id="k2">–</b><small id="k2s"></small></div>
+    <div><span>Fuera hoy</span><b id="k3">–</b><small id="k3s"></small></div>
+    <div><span>Próxima salida</span><b id="k4">–</b><small id="k4s"></small></div>
+  </div>
+</div></section>
+
+<style>
+#cal{padding-top:0}
+.nav{display:flex;gap:8px}
+.g{margin-top:18px}
+.f{display:grid;grid-template-columns:58px minmax(0,1fr);align-items:center}
+.f>b{font-size:15px}
+.pista{position:relative;height:42px;border-bottom:1px solid var(--line)}
+.meses .pista{height:30px;border-bottom:2px solid var(--ink)}
+.meses span{position:absolute;bottom:4px;padding-left:6px;font-weight:700;font-size:15px;white-space:nowrap;overflow:hidden}
+.pista i{position:absolute;top:0;bottom:0;pointer-events:none}
+.corte{border-left:1px solid var(--line)}
+.fer{background:var(--red);opacity:.28}
+.hoy{border-left:2px solid var(--ink);z-index:2}
+.pista button{position:absolute;top:0;height:41px;min-height:0;padding:0;border:0;background:none;z-index:1}
+.pista button::before{content:"";position:absolute;inset:7px 0;background:var(--bar);border-radius:4px}
+.pista button:hover::before,.pista button:focus::before{background:var(--ink)}
+.pista button em{position:relative;color:var(--onbar);font:700 14px Rubik,sans-serif}.pista button:hover em,.pista button:focus em{color:var(--bg)}
+.junta .pista{height:58px;display:flex;align-items:flex-end;border-bottom:2px solid var(--ink)}
+.junta u{flex:1 1 0;background:var(--sun);text-decoration:none}
+@media(prefers-color-scheme:light){:root:not([data-theme=dark]) .junta u{background:#e5a800}}:root[data-theme=light] .junta u{background:#e5a800}
+#info{min-height:3em;margin-top:12px;font-weight:500}
+</style>
+<section class="band" id="cal"><div class="in">
+  <div class="row"><h2>Quién está fuera y cuándo</h2>
+    <div class="nav"><button id="ant" aria-label="Tres meses antes">Antes</button><button id="hoyb">Hoy</button><button id="sig" aria-label="Tres meses después">Después</button></div></div>
+  <div class="g" id="gantt"></div>
+  <p id="info" role="status"></p>
+  <p class="soft" style="font-size:14px">Franjas rojas: feriados de lunes a viernes. Línea vertical: hoy.</p>
+</div></section>
+
+<style>
+#per{padding-top:0}
+.barras{display:grid;gap:10px;margin-top:18px}
+.barras div{display:grid;grid-template-columns:58px minmax(0,1fr);align-items:center}
+.barras p{display:flex;align-items:center;gap:10px;max-width:none}
+.barras i{height:22px;background:var(--bar);border-radius:0 4px 4px 0;flex:none}
+.barras span{white-space:nowrap}
+</style>
+<section class="band" id="per"><div class="in">
+  <h2>Días hábiles por persona</h2>
+  <div class="barras" id="barras"></div>
+</div></section>
+
+<style>
+#reg{padding-top:0}
+table{width:100%;border-collapse:collapse;margin-top:16px;font-variant-numeric:tabular-nums}
+th{text-align:left;font-size:14px;border-bottom:2px solid var(--ink);padding:8px 10px 8px 0}
+td{border-bottom:1px solid var(--line);padding:8px 10px 8px 0}
+td.n{font-weight:700;font-size:18px}td:last-child,th:last-child{text-align:right;padding-right:0}
+td button{min-height:44px;padding:0 12px;margin-left:6px;font-size:15px}
+#buscar{width:min(210px,100%)}
+@media(max-width:600px){th.a{font-size:0}td,th{font-size:14px;padding-right:6px}td:last-child{white-space:normal}td button{display:block;width:100%;margin:4px 0;font-size:14px;padding:0 6px}}
+details{margin-top:28px;border-top:1px solid var(--line);padding-top:12px}summary{cursor:pointer;font-weight:700;padding:10px 0}
+#fer{columns:260px;padding:0;list-style:none;font-size:15px}
+#aviso{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:12px;padding:8px 8px 8px 18px;display:flex;gap:14px;align-items:center;z-index:5;width:max-content;max-width:calc(100vw - 32px)}
+#aviso button{background:var(--sun);color:#06262b;border:0}
+</style>
+<section class="band" id="reg"><div class="in">
+  <div class="row"><h2>Registros</h2>
+    <div class="row"><input id="buscar" type="search" placeholder="Buscar iniciales" aria-label="Buscar iniciales"><button id="copiar">Copiar para Excel</button></div></div>
+  <table id="tabla"><thead><tr><th>Iniciales</th><th>Desde</th><th>Hasta</th><th>Días hábiles</th><th class="a">Acciones</th></tr></thead><tbody id="filas"></tbody></table>
+  <details><summary>Cómo se cuentan los días hábiles</summary>
+    <p>Se cuentan los días de lunes a viernes entre ambas fechas, incluidas la primera y la última, y se descuentan los feriados de esta lista.</p>
+    <ul id="fer"></ul></details>
+</div></section>
+</main>
+<div id="aviso" hidden><span id="avt"></span><button id="deshacer">Deshacer</button></div>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+// ---- Cálculo de días hábiles ----
+let FERIADOS={},MIN='2026-01-01',MAX='2028-03-31';const DIA=864e5; // feriados y rango llegan desde la planilla
+const aMs=s=>{const[a,m,d]=s.split('-').map(Number);return Date.UTC(a,m-1,d)};
+const aTxt=ms=>new Date(ms).toISOString().slice(0,10);
+const finde=ms=>[0,6].includes(new Date(ms).getUTCDay());
+function calcular(desde,hasta){
+  let habiles=0,findes=0,corridos=0;const feriados=[];
+  for(let t=aMs(desde),f=aMs(hasta);t<=f;t+=DIA){
+    corridos++;const k=aTxt(t);
+    if(finde(t))findes++;else if(FERIADOS[k])feriados.push(FERIADOS[k]);else habiles++;
+  }
+  return{habiles,findes,corridos,feriados};
+}
+// ---- fin del cálculo ----
+const fecha=(s,o={day:'numeric',month:'short',year:'numeric'})=>new Intl.DateTimeFormat('es-CL',{...o,timeZone:'UTC'}).format(aMs(s));
+const hoy=()=>{const d=new Date;return aTxt(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()))};
+const pl=(n,a,b)=>n+' '+(n===1?a:b);
+const mesDe=s=>+s.slice(0,4)*12+ +s.slice(5,7)-1;
+const valida=s=>/^\d{4}-\d\d-\d\d$/.test(s||'')&&s>=MIN&&s<=MAX&&aTxt(aMs(s))===s;
+
+const srv=(f,...a)=>new Promise((ok,no)=>google.script.run.withSuccessHandler(ok).withFailureHandler(no)[f](...a));
+let previo='',regs=[],editar=null,mes=mesDe(hoy()),cargado=false,ocupado=false,undo=null,tAviso;
+
+function decir(t,mal){$('msg').textContent=t;$('msg').className=mal?'mal':'soft'}
+function vista(){
+  const d=$('desde').value,h=$('hasta').value;$('hasta').min=d||MIN;
+  if(!valida(d)||!valida(h)||h<d){$('num').textContent=0;$('uni').textContent='días hábiles';$('det').textContent=d&&h?(h<d?'La fecha hasta es anterior a la fecha desde.':'Usa fechas entre el '+fecha(MIN)+' y el '+fecha(MAX)+'.'):'Elige las dos fechas para ver el cálculo.';return}
+  const c=calcular(d,h);$('num').textContent=c.habiles;$('uni').textContent=c.habiles===1?'día hábil':'días hábiles';
+  $('det').textContent=pl(c.corridos,'día corrido','días corridos')+(c.findes?', menos '+c.findes+' de fin de semana':'')+(c.feriados.length?', menos '+pl(c.feriados.length,'feriado','feriados')+' ('+c.feriados.join(', ')+')':'')+'.';
+}
+function habilitar(){$('ok').disabled=!cargado||ocupado;$('ok').textContent=ocupado?'Guardando…':editar?'Guardar cambios':'Registrar'}
+
+function pintar(){
+  const a=$('anio').value,lista=regs.filter(r=>!a||r.desde.startsWith(a)),H=hoy();
+  const por={};for(const r of lista)por[r.ini]=(por[r.ini]||0)+r.dias;
+  const personas=Object.entries(por).sort((x,y)=>y[1]-x[1]||x[0].localeCompare(y[0]));
+  if(cargado){
+    $('k1').textContent=lista.reduce((s,r)=>s+r.dias,0);$('k1s').textContent=pl(lista.length,'periodo','periodos')+(a?' que parten en '+a:'');
+    $('k2').textContent=personas.length;$('k2s').textContent=personas.length?'con al menos un periodo':'';
+    const f=[...new Set(regs.filter(r=>r.desde<=H&&r.hasta>=H).map(r=>r.ini))];
+    $('k3').textContent=f.length;$('k3s').textContent=f.join(', ')||'Nadie está de vacaciones';
+    const p=regs.filter(r=>r.desde>H).sort((x,y)=>x.desde.localeCompare(y.desde))[0];
+    $('k4').textContent=p?fecha(p.desde,{day:'numeric',month:'short'}):'–';
+    $('k4s').textContent=p?[...new Set(regs.filter(r=>r.desde===p.desde).map(r=>r.ini))].join(', '):'Sin salidas pendientes';
+  }
+  const mx=personas[0]?.[1]||1;
+  $('barras').innerHTML=personas.map(([i,n])=>`<div><b>${esc(i)}</b><p><i style="width:calc((100% - 80px)*${n/mx})"></i><span>${pl(n,'día','días')}</span></p></div>`).join('')||`<p class="soft">${cargado?'Aquí aparecerá el total de cada persona cuando haya registros.':''}</p>`;
+  gantt();tabla();
+}
+function gantt(){
+  const u=n=>Date.UTC(Math.floor(n/12),n%12,1),ini=u(mes),fin=u(mes+3),T=fin-ini,pc=ms=>(ms-ini)/T*100;
+  const A=aTxt(ini),Z=aTxt(fin-DIA),en=regs.filter(r=>r.desde<=Z&&r.hasta>=A);
+  let deco='';for(let k=1;k<3;k++)deco+=`<i class="corte" style="left:${pc(u(mes+k))}%"></i>`;
+  for(const f in FERIADOS)if(f>=A&&f<=Z&&!finde(aMs(f)))deco+=`<i class="fer" style="left:${pc(aMs(f))}%;width:${DIA/T*100}%"></i>`;
+  const H=hoy();if(H>=A&&H<=Z)deco+=`<i class="hoy" style="left:${pc(aMs(H)+DIA/2)}%"></i>`;
+  let o='<div class="f meses"><b></b><div class="pista">';
+  for(let k=0;k<3;k++)o+=`<span style="left:${pc(u(mes+k))}%;width:33%">${esc(new Intl.DateTimeFormat('es-CL',{month:innerWidth<600?'short':'long',year:k&&(mes+k)%12?undefined:'numeric',timeZone:'UTC'}).format(u(mes+k)))}</span>`;
+  o+='</div></div>';
+  for(const p of[...new Set(en.map(r=>r.ini))].sort())
+    o+=`<div class="f"><b>${esc(p)}</b><div class="pista">${deco}${en.filter(r=>r.ini===p).map(r=>{const x=Math.max(0,pc(aMs(r.desde))),w=Math.min(100,pc(aMs(r.hasta)+DIA))-x;return`<button data-v="${esc(r.id)}" style="left:${x}%;width:${w}%" aria-label="${esc(resumen(r))}">${w>7?`<em>${r.dias}</em>`:''}</button>`}).join('')}</div></div>`;
+  if(en.length){
+    const n=[];let max=0;for(let t=ini;t<fin;t+=DIA){const k=aTxt(t),c=new Set(en.filter(r=>r.desde<=k&&r.hasta>=k).map(r=>r.ini)).size;n.push(c);max=Math.max(max,c)}
+    o+=`<div class="f junta"><b>Total</b><div class="pista" role="img" aria-label="Personas fuera por día, máximo ${max}">${n.map(c=>`<u style="height:${c/max*86}%"></u>`).join('')}</div></div>`;
+    $('info').textContent=max>1?`Hasta ${max} personas fuera el mismo día en estos tres meses. Toca una barra para ver el detalle.`:'Nadie coincide en estos tres meses. Toca una barra para ver el detalle.';
+  }else{o+=`<div class="f"><b></b><div class="pista" style="height:88px">${deco}</div></div>`;$('info').textContent=cargado?'Sin vacaciones registradas en estos tres meses.':''}
+  $('gantt').innerHTML=o;
+}
+const resumen=r=>`${r.ini}: del ${fecha(r.desde)} al ${fecha(r.hasta)}, ${pl(r.dias,'día hábil','días hábiles')}`;
+function visibles(q=$('buscar').value.trim().toUpperCase()){const a=$('anio').value;return regs.filter(r=>(!a||r.desde.startsWith(a))&&r.ini.includes(q))}
+function tabla(){
+  const v=visibles();
+  $('filas').innerHTML=v.map(r=>`<tr><td><b>${esc(r.ini)}</b></td><td>${esc(fecha(r.desde))}</td><td>${esc(fecha(r.hasta))}</td><td class="n">${r.dias}</td><td><button data-e="${esc(r.id)}" aria-label="Editar ${esc(resumen(r))}">Editar</button><button data-x="${esc(r.id)}" aria-label="Eliminar ${esc(resumen(r))}">Eliminar</button></td></tr>`).join('')||`<tr><td colspan="5" class="soft" style="text-align:left">${!cargado?'Cargando…':regs.length?'Ningún registro coincide con el filtro.':'Aún no hay registros. El primero aparecerá aquí.'}</td></tr>`;
+}
+function soltar(){editar=null;$('form').reset();habilitar();$('cancelar').hidden=true;vista()}
+function modoEditar(id){editar=id;habilitar();$('cancelar').hidden=false}
+function falla(){decir('No se pudo guardar. Revisa tu conexión e inténtalo de nuevo.',1)}
+function avisar(t,fn){undo=fn;$('avt').textContent=t;$('deshacer').hidden=!fn;$('aviso').hidden=false;clearTimeout(tAviso);tAviso=setTimeout(()=>$('aviso').hidden=true,9000)}
+
+$('form').addEventListener('submit',async e=>{
+  e.preventDefault();if(!cargado||ocupado)return;
+  const ini=$('ini').value.trim().toUpperCase().normalize('NFC'),desde=$('desde').value,hasta=$('hasta').value;
+  if(!/^[A-ZÑÁÉÍÓÚÜ]{2,4}$/.test(ini)){decir('Escribe entre 2 y 4 letras en las iniciales.',1);return $('ini').focus()}
+  if(!valida(desde)){decir('Elige una fecha desde válida.',1);return $('desde').focus()}
+  if(!valida(hasta)||hasta<desde){decir('La fecha hasta debe ser igual o posterior a la fecha desde.',1);return $('hasta').focus()}
+  const c=calcular(desde,hasta);
+  if(!c.habiles)return decir('Ese periodo no incluye ningún día hábil.',1);
+  const choca=regs.find(r=>r.id!==editar&&r.ini===ini&&r.desde<=hasta&&r.hasta>=desde);
+  if(choca)return decir(`${ini} ya tiene un periodo del ${fecha(choca.desde)} al ${fecha(choca.hasta)}. Edítalo, o agrega otra letra si son dos personas.`,1);
+  ocupado=true;habilitar();
+  try{
+    const res=await srv('guardar',{id:editar,ini,desde,hasta});
+    if(res.error){ocupado=false;habilitar();return decir(res.error,1)}
+    recibir(res);
+    if(mesDe(desde)<mes||mesDe(desde)>mes+2)mes=mesDe(desde);
+    decir(`Guardado: ${ini}, ${pl(c.habiles,'día hábil','días hábiles')}.`);soltar();gantt();
+  }catch{falla()}
+  ocupado=false;habilitar();
+});
+for(const i of['ini','desde','hasta'])$(i).addEventListener('input',vista);
+$('desde').addEventListener('change',()=>{if(!$('hasta').value||$('hasta').value<$('desde').value){$('hasta').value=$('desde').value;vista()}});
+$('cancelar').onclick=()=>{soltar();decir('Edición cancelada.')};
+$('filas').addEventListener('click',async e=>{
+  const b=e.target.closest('button');if(!b)return;const r=regs.find(x=>x.id===(b.dataset.e||b.dataset.x));if(!r)return;
+  if(b.dataset.e){modoEditar(r.id);$('ini').value=r.ini;$('desde').value=r.desde;$('hasta').value=r.hasta;vista();decir('Editando el periodo de '+r.ini+'.');$('form').scrollIntoView({block:'center'});$('ini').focus({preventScroll:true})}
+  else{if(ocupado)return;ocupado=true;b.disabled=true;b.textContent='Eliminando…';habilitar();
+    try{const res=await srv('eliminar',r.id);if(res.error)throw 0;recibir(res);if(editar===r.id)soltar();
+      avisar('Eliminado: '+r.ini,async()=>{const z=await srv('guardar',{ini:r.ini,desde:r.desde,hasta:r.hasta});if(z.error)return avisar(z.error);recibir(z);avisar('Registro recuperado: '+r.ini)})}
+    catch{b.disabled=false;b.textContent='Eliminar';avisar('No se pudo eliminar. Inténtalo de nuevo.')}
+    ocupado=false;habilitar()}
+});
+$('deshacer').onclick=async()=>{const f=undo;undo=null;$('aviso').hidden=true;try{await f?.()}catch{avisar('No se pudo recuperar el registro.')}};
+$('ant').onclick=()=>{mes=Math.max(mesDe(MIN),mes-3);gantt()};$('sig').onclick=()=>{mes=Math.min(mesDe(MAX)-2,mes+3);gantt()};$('hoyb').onclick=()=>{mes=Math.min(mesDe(MAX)-2,mesDe(hoy()));gantt()};
+for(const ev of['click','mouseover','focusin'])$('gantt').addEventListener(ev,e=>{const r=regs.find(x=>x.id===e.target.closest('button')?.dataset.v);if(r)$('info').textContent=resumen(r)});
+$('anio').onchange=pintar;$('buscar').oninput=tabla;
+$('copiar').onclick=async()=>{
+  const t=[['Iniciales','Desde','Hasta','Días hábiles'],...visibles().map(r=>[r.ini,r.desde,r.hasta,r.dias])].map(f=>f.join('\t')).join('\n');
+  let ok=true;try{await navigator.clipboard.writeText(t)}catch{const x=document.createElement('textarea');x.value=t;x.style.cssText='position:fixed;opacity:0';document.body.append(x);x.select();ok=document.execCommand('copy');x.remove()}
+  avisar(ok?'Copiado. Pégalo en Excel.':'El navegador no permitió copiar.')
+};
+let ancho=innerWidth;addEventListener('resize',()=>{if((ancho<600)!==(innerWidth<600))gantt();ancho=innerWidth});
+
+function recibir(x){
+  previo=JSON.stringify(x);FERIADOS=x.feriados;MIN=x.min;MAX=x.max;
+  for(const i of['desde','hasta']){$(i).min=MIN;$(i).max=MAX}
+  regs=x.registros.map(r=>({...r,dias:calcular(r.desde,r.hasta).habiles})).sort((a,b)=>a.desde.localeCompare(b.desde)||a.ini.localeCompare(b.ini));
+  $('fer').innerHTML=Object.entries(FERIADOS).sort().map(([f,n])=>`<li>${esc(fecha(f))}: ${esc(n)}</li>`).join('');
+  cargado=true;$('estado').hidden=true;habilitar();vista();pintar();
+}
+async function cargar(){
+  if(ocupado)return;
+  try{const x=await srv('listar');if(!ocupado&&JSON.stringify(x)!==previo)recibir(x);$('estado').hidden=true}
+  catch{$('estado').hidden=false;$('estado').textContent=cargado?'Sin conexión: los datos pueden estar desactualizados.':'No se pudieron cargar los registros. Se reintentará en un minuto.'}
+}
+habilitar();pintar();cargar();
+// Trae los cambios de los demás cada minuto y al volver a la pestaña
+setInterval(()=>{if(!document.hidden)cargar()},60000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)cargar()});
+}
+</script>
+</body>
+</html>
